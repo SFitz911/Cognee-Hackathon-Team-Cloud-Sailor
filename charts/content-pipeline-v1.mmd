@@ -1,0 +1,108 @@
+%% content-pipeline-v1.mmd
+%% Offline pipeline. Scripts call Cognee, Hugging Face Spaces, edge-tts and fal.ai, then the committed media and seeded memory feed the live app. No script runs per request.
+%% House palette from charts/README.md: dark fill, vivid stroke. Arrow color is the origin layer.
+%% linkStyle index N is edge N in the order below.
+
+flowchart TB
+  subgraph DEVL["1 · Developer"]
+    DEV["Developer<br/>runs scripts from repo root"]
+  end
+
+  subgraph SCRIPTS["2 · Generation scripts"]
+    SEEDPY["seed.py<br/>ingest clue pack and optional demo ask"]
+    INGEST["ingest_chow.py<br/>Mr. Chow lines to mr_chow dataset"]
+    CHOWAUD["gen_chow_audio.py<br/>accented voice clips"]
+    POSTER["gen_poster_hf.py<br/>hero poster image"]
+    FOUNDER["gen_founder_video.py<br/>founder talking clips"]
+    LIPS["gen_lipsync_fal.py<br/>lip-synced founder clips"]
+  end
+
+  subgraph EXTSVC["3 · External services used offline"]
+    COGNEE["Cognee Cloud<br/>remember and cognify"]
+    HFS["Hugging Face Spaces<br/>FLUX poster and video Spaces"]
+    EDGE["edge-tts<br/>Microsoft neural voices"]
+    FAL["fal.ai<br/>sync-lipsync hosted model"]
+    DATASETS["Cognee datasets<br/>case memory and Mr. Chow graphs"]
+  end
+
+  subgraph ASSETS["4 · Committed assets"]
+    SEEDJSON["data/seed_clues.json<br/>clue pack"]
+    CSV["data/mr_chow_responses.csv<br/>Mr. Chow one-liners"]
+    CHOWMP3["media/audio<br/>chow mp3s and manifest"]
+    CLIPS["media/clips<br/>talking and lip-synced mp4"]
+    IMAGES["media/images<br/>poster and cast images"]
+  end
+
+  subgraph LIVE["5 · Live app"]
+    APP["Live app<br/>FastAPI serves pages and media"]
+  end
+
+  subgraph LEGEND["Legend · node and arrow colors"]
+    direction LR
+    C_ORANGE["Orange · developer"]
+    C_TEAL["Teal · generation scripts"]
+    C_PURPLE["Purple · external services"]
+    C_BLUE["Blue · committed assets"]
+    C_GREEN["Green · live app"]
+  end
+
+  DEV --> SEEDPY
+  DEV --> INGEST
+  DEV --> CHOWAUD
+  DEV --> POSTER
+  DEV --> FOUNDER
+  DEV --> LIPS
+  SEEDJSON -->|clue pack| SEEDPY
+  SEEDPY -->|remember clues| COGNEE
+  INGEST -->|remember lines| COGNEE
+  CSV -->|Mr. Chow lines| INGEST
+  CHOWAUD --> EDGE
+  EDGE --> CHOWMP3
+  POSTER --> HFS
+  HFS --> IMAGES
+  FOUNDER --> HFS
+  HFS --> CLIPS
+  LIPS --> FAL
+  FAL --> CLIPS
+  COGNEE --> DATASETS
+  CHOWMP3 --> APP
+  CLIPS --> APP
+  IMAGES --> APP
+  DATASETS -->|graph and recall| APP
+  CSV -->|cameo lines| APP
+
+  style DEV fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style SEEDPY fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style INGEST fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style CHOWAUD fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style POSTER fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style FOUNDER fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style LIPS fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style COGNEE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style HFS fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style EDGE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style FAL fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style DATASETS fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style SEEDJSON fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style CSV fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style CHOWMP3 fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style CLIPS fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style IMAGES fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style APP fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+  style C_ORANGE fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style C_TEAL fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style C_PURPLE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style C_BLUE fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style C_GREEN fill:#14532d,stroke:#4ade80,color:#dcfce7,stroke-width:2px
+
+  style DEVL fill:#431407,stroke:#fb923c,color:#ffedd5
+  style SCRIPTS fill:#042f2e,stroke:#2dd4bf,color:#ccfbf1
+  style EXTSVC fill:#2e1065,stroke:#c084fc,color:#f3e8ff
+  style ASSETS fill:#0c1a2e,stroke:#60a5fa,color:#e0f2fe
+  style LIVE fill:#052e16,stroke:#4ade80,color:#dcfce7
+  style LEGEND fill:#1f2937,stroke:#6b7280,color:#e5e7eb
+
+  linkStyle 0,1,2,3,4,5 stroke:#fb923c,stroke-width:2px
+  linkStyle 6,9,19,20,21,23 stroke:#60a5fa,stroke-width:2px
+  linkStyle 7,8,10,12,14,16 stroke:#2dd4bf,stroke-width:2px
+  linkStyle 11,13,15,17,18,22 stroke:#c084fc,stroke-width:2px

@@ -1,0 +1,101 @@
+%% system-overview-v1.mmd
+%% Wolfpack Recall runtime. Browser pages call one FastAPI app that uses Cognee Cloud and Claude, runs DeepFace locally, and ships as a Docker image on Render.
+%% House palette from charts/README.md: dark fill, vivid stroke. Arrow color is the origin layer.
+%% linkStyle index N is edge N in the order below.
+
+flowchart TB
+  subgraph BROW["1 · Visitor browser"]
+    BROWSER["Visitor browser<br/>5 narrative pages · vanilla JS"]
+    VIS["vis-network graph<br/>Cognee graph view and Puter chat"]
+  end
+
+  subgraph BACK["2 · FastAPI backend"]
+    API["FastAPI app<br/>backend/api.py"]
+    RATE["Per-IP rate limit<br/>429 on AI routes"]
+    WOLF["Wolfpack orchestrator<br/>4 personas · fact-check · guide"]
+    COG["Cognee client<br/>backend/cognee_client.py"]
+    FACE["Face gate<br/>DeepFace enroll and verify"]
+    VIDS["Cameo video list<br/>static pool only"]
+    STATIC["Static mounts<br/>/ · /media · /images"]
+  end
+
+  subgraph EXT["3 · External AI and memory"]
+    COGNEE["Cognee Cloud<br/>remember · recall · visualize"]
+    CLAUDE["Claude API<br/>persona replies and fact-checks"]
+  end
+
+  subgraph DATA["4 · Local data and media"]
+    SEED["data/ files<br/>seed clues and Mr. Chow lines"]
+    MEDIA["media folder<br/>clips · audio · images"]
+    GALLERY["Enrolled face gallery<br/>stored on disk"]
+  end
+
+  subgraph DEPLOY["5 · Deploy on Render"]
+    RENDER["Render Blueprint<br/>render.yaml · Docker runtime · 2 GB plan"]
+    DOCKER["Dockerfile<br/>python 3.11 slim · OpenCV libs · face weights baked in"]
+    RENV["Render env vars<br/>Cognee and Anthropic keys set in dashboard"]
+  end
+
+  subgraph LEGEND["Legend · node and arrow colors"]
+    direction LR
+    C_ORANGE["Orange · browser"]
+    C_TEAL["Teal · FastAPI backend"]
+    C_PURPLE["Purple · external AI and memory"]
+    C_BLUE["Blue · local data and media"]
+    C_AMBER["Amber · Render deploy"]
+  end
+
+  BROWSER -->|page and REST calls| API
+  BROWSER --> VIS
+  VIS -->|graph HTML| API
+  API -->|AI routes| RATE
+  RATE -->|within budget| WOLF
+  API --> COG
+  API --> FACE
+  API --> VIDS
+  API --> STATIC
+  API -->|reads cameo lines| SEED
+  WOLF --> COG
+  WOLF --> CLAUDE
+  COG --> COGNEE
+  FACE --> GALLERY
+  VIDS --> MEDIA
+  STATIC --> MEDIA
+  RENDER -->|builds image| DOCKER
+  DOCKER -->|runs uvicorn| API
+  RENDER -->|sets env| RENV
+  RENV -->|keys at runtime| API
+
+  style BROWSER fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style VIS fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style API fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style RATE fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style WOLF fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style COG fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style FACE fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style VIDS fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style STATIC fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style COGNEE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style CLAUDE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style SEED fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style MEDIA fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style GALLERY fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style RENDER fill:#78350f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
+  style DOCKER fill:#78350f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
+  style RENV fill:#78350f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
+  style C_ORANGE fill:#7c2d12,stroke:#fb923c,color:#ffedd5,stroke-width:2px
+  style C_TEAL fill:#134e4a,stroke:#2dd4bf,color:#ccfbf1,stroke-width:2px
+  style C_PURPLE fill:#3b0764,stroke:#c084fc,color:#f3e8ff,stroke-width:2px
+  style C_BLUE fill:#1e3a5f,stroke:#60a5fa,color:#e0f2fe,stroke-width:2px
+  style C_AMBER fill:#78350f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
+
+  style BROW fill:#431407,stroke:#fb923c,color:#ffedd5
+  style BACK fill:#042f2e,stroke:#2dd4bf,color:#ccfbf1
+  style EXT fill:#2e1065,stroke:#c084fc,color:#f3e8ff
+  style DATA fill:#0c1a2e,stroke:#60a5fa,color:#e0f2fe
+  style DEPLOY fill:#451a03,stroke:#fbbf24,color:#fef3c7
+  style LEGEND fill:#1f2937,stroke:#6b7280,color:#e5e7eb
+
+  linkStyle 0,1,2 stroke:#fb923c,stroke-width:2px
+  linkStyle 3,4,5,6,7,8,9,10,11,12,13,14,15 stroke:#2dd4bf,stroke-width:2px
+  linkStyle 16,17,18,19 stroke:#fbbf24,stroke-width:2px
